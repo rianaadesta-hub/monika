@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard MONIKA - KPP Pratama Jakarta Setiabudi Satu</title>
+    <style>
+        /* ================= GAYA GLOBAL ================= */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #001C4C;
+            background-color: #F4F6F9;
+            height: 100vh;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        /* ================= GAYA HALAMAN LOGIN ================= */
+        #login-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(135deg, rgba(26, 43, 76, 0.95) 0%, rgba(36, 60, 124, 0.85) 100%),
+                url('https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop'); 
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            width: 100%;
+            max-width: 350px;
+            text-align: center;
+            color: white;
+        }
+
+        .login-box h2 {
+            margin: 0 0 10px 0;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #FFD700;
+        }
+
+        .login-box p {
+            margin: 0 0 30px 0;
+            font-size: 14px;
+            color: #E2E8F0;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #E2E8F0;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            color: #001C4C;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: #FFD700;
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #A68D39 0%, #7D6B24 100%);
+            color: white;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(135deg, #B59B42 0%, #8C7829 100%);
+            transform: translateY(-2px);
+        }
+
+        #login-error {
+            color: #FF8A8A;
+            font-size: 13px;
+            margin-top: 15px;
+            display: none;
+            font-weight: bold;
+        }
+
+        /* ================= AREA DASHBOARD ================= */
+        #dashboard-app {
+            display: none; 
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Gaya Header */
+        header {
+            background-color: #1A2B4C;
+            padding: 15px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3); 
+            border-bottom: 4px solid #B0993A;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Kotak Ikon Kaca (Glassmorphism) */
+        .glass-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2), inset 0 2px 5px rgba(255, 255, 255, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .glass-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .header-title {
+            text-align: center;
+            flex-grow: 1;
+            padding: 0 20px;
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #FFFFFF;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header-title p {
+            margin: 5px 0 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #E2E8F0;
+        }
+
+        /* Gaya Konten Utama + Cahaya Emas */
+        main {
+            flex-grow: 1;
+            background-image: 
+                linear-gradient(135deg, rgba(235, 240, 245, 0.88) 0%, rgba(255, 255, 255, 0.75) 100%),
+                url('https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop'); 
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        main::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70vw; height: 70vw;
+            max-width: 900px; max-height: 900px;
+            border-radius: 50%;
+            box-shadow: 0 0 120px 20px rgba(176, 153, 58, 0.15), inset 0 0 60px 10px rgba(176, 153, 58, 0.1);
+            border: 1px solid rgba(176, 153, 58, 0.15);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ================= AREA STATUS BAR (BARU) ================= */
+        .status-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px 0;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* Sapaan & Waktu */
+        .user-meta {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 8px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            color: #001C4C;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .welcome-txt {
+            font-weight: bold;
+            border-right: 2px solid rgba(0, 28, 76, 0.2);
+            padding-right: 15px;
+        }
+
+        .datetime-txt {
+            font-weight: 500;
+            color: #334E85;
+        }
+
+        .time-bold {
+            font-weight: 700;
+            color: #88742A;
+            margin-left: 5px;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.6);
+            color: #E53E3E;
+            border: 1px solid rgba(229, 62, 62, 0.3);
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .btn-logout:hover {
+            background: #E53E3E;
+            color: white;
+            border-color: #E53E3E;
+            box-shadow: 0 4px 10px rgba(229, 62, 62, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Container Isi Konten */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            padding: 20px 20px 50px 20px;
+        }
+
+        .hero { text-align: center; margin-bottom: 55px; }
+        .hero h2 { font-size: 42px; margin: 0; font-weight: 900; color: #001C4C; text-shadow: 0 2px 5px rgba(255,255,255,0.8); }
+        .hero p.subtitle { font-size: 26px; font-style: italic; margin: 5px 0 15px; color: #243C7C; font-weight: 600; }
+        .hero p.description {
+            font-size: 16px; line-height: 1.7; max-width: 1000px; margin: 0 auto;
+            color: #2D3748; text-align: center; background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(5px); padding: 15px 25px; border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03); border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        /* Menu Grid Selang-seling */
+        .menu-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            max-width: 1050px;
+            margin: 0 auto 60px auto;
+            gap: 15px;
+        }
+
+        .menu-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 230px;
+            text-align: center;
+        }
+
+        .menu-item.label-bottom { flex-direction: column; }
+        .menu-item.label-top { flex-direction: column-reverse; margin-top: 40px; }
+
+        /* Elemen Tombol Emas Premium + Dukungan Ikon SVG */
+        .menu-btn {
+            background: linear-gradient(135deg, #A68D39 0%, #7D6B24 100%);
+            color: white; width: 100%; height: 65px; border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 15px rgba(125, 107, 36, 0.35), inset 0 2px 4px rgba(255,255,255,0.25);
+            transition: all 0.3s ease; border: 1px solid #C5B05D; cursor: pointer;
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px rgba(125, 107, 36, 0.45), inset 0 2px 4px rgba(255,255,255,0.4);
+            background: linear-gradient(135deg, #B59B42 0%, #8C7829 100%);
+        }
+
+        .menu-btn svg {
+            width: 32px;
+            height: 32px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .menu-label { font-size: 20px; font-weight: 800; color: #001C4C; margin: 15px 0; text-shadow: 0 1px 3px rgba(255,255,255,0.9); }
+
+        /* Bagian Informasi Bawah */
+        .info-section {
+            display: flex; gap: 40px; max-width: 1100px; margin: 0 auto;
+            background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(15px);
+            padding: 30px 40px; border-radius: 18px; border: 1.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+        }
+
+        .info-column { flex: 1; }
+        .info-header { display: flex; align-items: center; margin-bottom: 15px; }
+        .info-marker { width: 6px; height: 28px; background: linear-gradient(to bottom, #243C7C, #1A2B4C); margin-right: 15px; border-radius: 4px; }
+        .info-header h3 { font-size: 20px; margin: 0; font-weight: 800; color: #001C4C; }
+        .info-column p { font-size: 14.5px; line-height: 1.7; margin: 0; color: #333333; text-align: justify; }
+
+        footer { text-align: center; padding: 20px; font-size: 14px; color: #4A5568; font-weight: 700; position: relative; z-index: 2; }
+
+        @media (max-width: 900px) {
+            header { flex-direction: column; gap: 15px; text-align: center; }
+            .status-bar { flex-direction: column; gap: 10px; align-items: center; padding: 15px 20px 0; }
+            .user-meta { flex-direction: column; gap: 5px; text-align: center; }
+            .welcome-txt { border-right: none; padding-right: 0; }
+            .menu-container { flex-direction: column; align-items: center; gap: 20px; }
+            .menu-item.label-top { flex-direction: column; margin-top: 0; }
+            .info-section { flex-direction: column; padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2>MONIKA</h2>
+            <p>Seksi Pengawasan I • KPP Pratama Jakarta Setiabudi Satu</p>
+            
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" id="username" placeholder="Masukkan username..." autocomplete="off">
+            </div>
+            
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Masukkan kata sandi...">
+            </div>
+            
+            <button class="btn-login" onclick="cekLogin()">MASUK</button>
+            <div id="login-error">Username atau Password salah!</div>
+        </div>
+    </div>
+
+    <div id="dashboard-app">
+        <header>
+            <div class="glass-icon">
+                <img src="LOGO KEMENKEU.png" alt="Logo Kemenkeu">
+            </div>
+            
+            <div class="header-title">
+                <h1>DIREKTORAT JENDERAL PAJAK</h1>
+                <p>KPP Pratama Jakarta Setiabudi Satu</p>
+            </div>
+            
+            <div class="glass-icon">
+                <img src="LOGO DJP cut.png" alt="Logo DJP">
+            </div>
+        </header>
+
+        <main>
+            <div class="status-bar">
+                <div class="user-meta">
+                    <span class="welcome-txt">Halo, AR Pengawasan I!</span>
+                    <span class="datetime-txt">
+                        <span id="live-date">Memuat tanggal...</span> | 
+                        <span id="live-time" class="time-bold">00:00:00</span>
+                    </span>
+                </div>
+                <button class="btn-logout" onclick="prosesLogout()">Log out</button>
+            </div>
+
+            <div class="container">
+                <section class="hero">
+                    <h2>MONIKA</h2>
+                    <p class="subtitle">Monitoring Kinerja SP2DK</p>
+                    <p class="description">Monika (Monitoring Kinerja SP2DK) merupakan <i>dashboard</i> pemantauan yang digunakan untuk monitoring pelaksanaan pengawasan secara material terhadap Wajib Pajak yang terdaftar di KPP Pratama Jakarta Setiabudi Satu. Dashboard ini menyajikan informasi mengenai peraturan terkait pengawasan, alur proses SP2DK, monitoring SP2DK, dan berkas-berkas hasil pengawasan.</p>
+                </section>
+
+                <section class="menu-container">
+                    
+                    <div class="menu-item label-bottom">
+                        <a href="#" target="_blank" class="menu-btn">
+                            <svg viewBox="0 0 24 24"><path d="M12 3v18M5 9l7-3 7 3M5 9c0 4 2 7 7 7s7-3 7-7M2 19h20"/></svg>
+                        </a>
+                        <div class="menu-label">Peraturan</div>
+                    </div>
+
+                    <div class="menu-item label-top">
+                        <a href="#" target="_blank" class="menu-btn">
+                            <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 21h5v-5M21 3S14 8 9 12M3 21s7-5 12-9"/></svg>
+                        </a>
+                        <div class="menu-label">Alur Proses</div>
+                    </div>
+
+                    <div class="menu-item label-bottom">
+                        <a href="#" target="_blank" class="menu-btn">
+                            <svg viewBox="0 0 24 24"><path d="M3 3v18h18M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+                        </a>
+                        <div class="menu-label">Monitoring</div>
+                    </div>
+
+                    <div class="menu-item label-top">
+                        <a href="#" target="_blank" class="menu-btn">
+                            <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                        </a>
+                        <div class="menu-label">Berkas</div>
+                    </div>
+
+                </section>
+
+                <section class="info-section">
+                    <div class="info-column">
+                        <div class="info-header">
+                            <div class="info-marker"></div>
+                            <h3>Tentang KPP Pratama Jakarta Setiabudi Satu</h3>
+                        </div>
+                        <p>KPP Pratama Jakarta Setiabudi Satu merupakan instansi pemerintah di bawah Direktorat Jenderal Pajak Kementerian Keuangan Republik Indonesia. KPP ini memberikan pelayanan publik kepada masyarakat dalam bidang perpajakan.</p>
+                    </div>
+                    <div class="info-column">
+                        <div class="info-header">
+                            <div class="info-marker"></div>
+                            <h3>Seksi Pengawasan I</h3>
+                        </div>
+                        <p>Seksi Pengawasan I merupakan unit kerja yang bertugas melaksanakan kegiatan pengawasan kepatuhan perpajakan wajib pajak melalui pemantauan, analisis, dan tindak lanjut atas data perpajakan, termasuk pelaksanaan SP2DK.</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer>
+            Seksi Pengawasan I - KPP Pratama Jakarta Setiabudi Satu
+        </footer>
+    </div>
+
+    <script>
+        // FUNGSI UTAMA JAM LIVE (REAL-TIME CLOCK & DATE)
+        function jalankanJamLive() {
+            const sekarang = new Date();
+            
+            // Pengaturan nama hari dan bulan Indonesia
+            const daftarHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const daftarBulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            const namaHari = daftarHari[sekarang.getDay()];
+            const tanggal = sekarang.getDate();
+            const namaBulan = daftarBulan[sekarang.getMonth()];
+            const tahun = sekarang.getFullYear();
+            
+            // Format waktu digital dua digit
+            const jam = String(sekarang.getHours()).padStart(2, '0');
+            const menit = String(sekarang.getMinutes()).padStart(2, '0');
+            const detik = String(sekarang.getSeconds()).padStart(2, '0');
+            
+            // Masukkan hasil ke elemen HTML masing-masing
+            document.getElementById('live-date').innerText = `${namaHari}, ${tanggal} ${namaBulan} ${tahun}`;
+            document.getElementById('live-time').innerText = `${jam}:${menit}:${detik}`;
+        }
+        
+        // Perbarui waktu setiap 1 detik (1000 milidetik)
+        setInterval(jalankanJamLive, 1000);
+        jalankanJamLive(); // Jalankan sekali di awal agar tidak kosong saat dimuat
+
+        // FUNGSI LOGIN
+        function cekLogin() {
+            var user = document.getElementById("username").value;
+            var pass = document.getElementById("password").value;
+            var errorMessage = document.getElementById("login-error");
+            
+            var usernameBenar = "admin";
+            var passwordBenar = "pajak123";
+
+            if(user === usernameBenar && pass === passwordBenar) {
+                errorMessage.style.display = "none";
+                document.getElementById("login-screen").style.display = "none";
+                document.getElementById("dashboard-app").style.display = "flex";
+            } else {
+                errorMessage.style.display = "block";
+            }
+        }
+
+        // FUNGSI LOGOUT
+        function prosesLogout() {
+            document.getElementById("username").value = "";
+            document.getElementById("password").value = "";
+            document.getElementById("login-error").style.display = "none";
+            
+            document.getElementById("dashboard-app").style.display = "none";
+            document.getElementById("login-screen").style.display = "flex";
+        }
+
+        // Fitur Enter untuk masuk
+        document.getElementById("password").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                cekLogin();
+            }
+        });
+    </script>
+</body>
+</html>
